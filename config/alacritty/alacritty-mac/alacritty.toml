@@ -7,6 +7,10 @@ size = 16
 [window]
 opacity = 1
 dimensions = { columns = 100, lines = 50 }
+decorations = "Buttonless"
+padding = { x = 1, y = 1 }
+dynamic_padding = true
+
 
 [terminal.shell]
 program = "/bin/zsh"
@@ -14,3 +18,8 @@ args = ["--login"]
 
 [general]
 import = ["~/.config/alacritty/vague.toml"]
+
+[[keyboard.bindings]]
+key = "Return"
+mods = "Shift"
+chars = "\u001B\r"

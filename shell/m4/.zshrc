@@ -89,16 +89,16 @@ PATH="${HOME}/.local/bin:${PATH}"
 # --------------------------------------------------
 
 
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+# export NVM_DIR="$HOME/.nvm"
+# [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+# [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # --------------------------------------------------
 # System Python virtual environment
 # --------------------------------------------------
 
 if python3.12 --version >/dev/null 2>&1; then
-    SYS_VENV="${HOME}/.sysvenv/venv"
+    SYS_VENV="${HOME}/.venv"
     export PATH="${SYS_VENV}/bin:${PATH}"
 
     if python3.12 -m venv --help >/dev/null 2>&1; then
@@ -129,3 +129,6 @@ complete -o default -F _pip_completion pip 2>/dev/null
 eval "$(register-python-argcomplete serverctl)"
 eval "$(register-python-argcomplete monocommit)"
 source /Users/eisenbnt/.venvman/venvman/src/main.sh
+
+# venvman
+export VENVMAN_ROOT_DIR="/Users/eisenbnt/.venvman" && . "${VENVMAN_ROOT_DIR}/venvman/src/main.sh"
