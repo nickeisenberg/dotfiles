@@ -1,0 +1,123 @@
+"""macintile config.
+
+macintile wrote this file the first time it ran without one; edit it to
+taste. It is plain Python, like a qtile config. Delete it to get the
+default back on the next run.
+"""
+
+import os
+
+from macintile.config import Group, Key, Match
+from macintile.layout import Columns, Floating
+from macintile.lazy import lazy
+
+mod = "mod1"  # alt / option
+sup = "mod4"  # cmd
+
+
+def _find_app(name):
+    for d in ("/Applications", os.path.expanduser("~/Applications")):
+        path = os.path.join(d, f"{name}.app")
+        if os.path.exists(path):
+            return path
+    return None
+
+
+terminal = "open -a Terminal"
+for _name in ("Alacritty", "Ghostty"):
+    if _app := _find_app(_name):
+        terminal = f"open -na '{_app}'"
+        break
+
+browser = "open -a Safari"
+if _app := _find_app("Firefox"):
+    browser = f"'{_app}/Contents/MacOS/firefox' --new-window"
+elif _app := _find_app("Google Chrome"):
+    browser = f"open -na '{_app}' --args --new-window"
+
+keys = [
+    # focus
+    Key(["control"], "h", lazy.layout.left(), desc="Focus left"),
+    Key(["control"], "l", lazy.layout.right(), desc="Focus right"),
+    Key(["control"], "j", lazy.layout.down(), desc="Focus down"),
+    Key(["control"], "k", lazy.layout.up(), desc="Focus up"),
+    # move
+    Key(
+        [mod, "control"],
+        "h",
+        lazy.layout.shuffle_left(),
+        desc="Move window left",
+    ),
+    Key(
+        [mod, "control"],
+        "l",
+        lazy.layout.shuffle_right(),
+        desc="Move window right",
+    ),
+    Key(
+        [mod, "control"],
+        "j",
+        lazy.layout.shuffle_down(),
+        desc="Move window down",
+    ),
+    Key([mod, "control"], "k", lazy.layout.shuffle_up(), desc="Move window up"),
+    # resize
+    Key([mod, "shift"], "h", lazy.layout.grow_left(), desc="Grow window left"),
+    Key([mod, "shift"], "l", lazy.layout.grow_right(), desc="Grow window right"),
+    Key([mod, "shift"], "j", lazy.layout.grow_down(), desc="Grow window down"),
+    Key([mod, "shift"], "k", lazy.layout.grow_up(), desc="Grow window up"),
+    Key([mod], "n", lazy.layout.normalize(), desc="Reset all window sizes"),
+    Key(
+        [mod],
+        "s",
+        lazy.layout.toggle_split(),
+        desc="Toggle column split/stack",
+    ),
+    # window
+    Key([mod], "f", lazy.window.toggle_fullscreen(), desc="Toggle fullscreen"),
+    Key([mod], "t", lazy.window.toggle_floating(), desc="Toggle floating"),
+    Key([mod], "q", lazy.window.kill(), desc="Close window"),
+    # misc
+    Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
+    Key([mod], "b", lazy.spawn(browser), desc="Launch browser"),
+    Key([mod], "Tab", lazy.next_layout(), desc="Next layout"),
+    Key([mod, "control"], "r", lazy.reload_config(), desc="Reload config"),
+    Key([mod, "shift"], "q", lazy.shutdown(), desc="Quit macintile"),
+]
+
+# Groups 1-6 live on the primary display, 7-0 on the second one.
+# With a single display every group uses it.
+groups = [Group(str(i), screen_affinity=0) for i in range(1, 7)] + [
+    Group("7", screen_affinity=1),
+    Group("8", screen_affinity=1),
+    Group("9", screen_affinity=1),
+    Group("0", label="10", screen_affinity=1),
+]
+
+for g in groups:
+    keys += [
+        Key(
+            [mod],
+            g.name,
+            lazy.group[g.name].toscreen(),
+            desc=f"Go to group {g.label}",
+        ),
+        Key(
+            [mod, "control"],
+            g.name,
+            lazy.window.togroup(g.name, switch_group=True),
+            desc=f"Move window to group {g.label}",
+        ),
+    ]
+
+layouts = [
+    Columns(margin=3),
+    Floating(),
+]
+
+# Windows matching any of these start floating.
+float_rules = [
+    Match(app="System Settings"),
+    Match(app="Calculator"),
+    Match(app="Archive Utility"),
+]
