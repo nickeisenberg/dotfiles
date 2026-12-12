@@ -1,14 +1,13 @@
-"""macintile config.
+"""Default macintile config.
 
-macintile wrote this file the first time it ran without one; edit it to
-taste. It is plain Python, like a qtile config. Delete it to get the
-default back on the next run.
+Copy it to ~/.config/macintile/config.py (``macintile init-config``) and edit.
+It is plain Python, like a qtile config.
 """
 
 import os
 
-from macintile.config import Group, Key, Match
-from macintile.layout import Columns, Floating
+from macintile.config import Group, Key, Match, ScreenIndicator
+from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
 
 mod = "mod1"  # alt / option
@@ -29,11 +28,12 @@ for _name in ("Alacritty", "Ghostty"):
         terminal = f"open -na '{_app}'"
         break
 
+# A new browser window (in the current group), like qtile's `google-chrome`.
 browser = "open -a Safari"
 if _app := _find_app("Firefox"):
     browser = f"'{_app}/Contents/MacOS/firefox' --new-window"
 elif _app := _find_app("Google Chrome"):
-    browser = f"open -na '{_app}' --args --new-window"
+    browser = f"open -na '{_app}' --args --new-window google.com"
 
 keys = [
     # focus
@@ -42,24 +42,9 @@ keys = [
     Key(["control"], "j", lazy.layout.down(), desc="Focus down"),
     Key(["control"], "k", lazy.layout.up(), desc="Focus up"),
     # move
-    Key(
-        [mod, "control"],
-        "h",
-        lazy.layout.shuffle_left(),
-        desc="Move window left",
-    ),
-    Key(
-        [mod, "control"],
-        "l",
-        lazy.layout.shuffle_right(),
-        desc="Move window right",
-    ),
-    Key(
-        [mod, "control"],
-        "j",
-        lazy.layout.shuffle_down(),
-        desc="Move window down",
-    ),
+    Key([mod, "control"], "h", lazy.layout.shuffle_left(), desc="Move window left"),
+    Key([mod, "control"], "l", lazy.layout.shuffle_right(), desc="Move window right"),
+    Key([mod, "control"], "j", lazy.layout.shuffle_down(), desc="Move window down"),
     Key([mod, "control"], "k", lazy.layout.shuffle_up(), desc="Move window up"),
     # resize
     Key([mod, "shift"], "h", lazy.layout.grow_left(), desc="Grow window left"),
@@ -67,12 +52,7 @@ keys = [
     Key([mod, "shift"], "j", lazy.layout.grow_down(), desc="Grow window down"),
     Key([mod, "shift"], "k", lazy.layout.grow_up(), desc="Grow window up"),
     Key([mod], "n", lazy.layout.normalize(), desc="Reset all window sizes"),
-    Key(
-        [mod],
-        "s",
-        lazy.layout.toggle_split(),
-        desc="Toggle column split/stack",
-    ),
+    Key([mod], "s", lazy.layout.toggle_split(), desc="Toggle column split/stack"),
     # window
     Key([mod], "f", lazy.window.toggle_fullscreen(), desc="Toggle fullscreen"),
     Key([mod], "t", lazy.window.toggle_floating(), desc="Toggle floating"),
@@ -97,10 +77,7 @@ groups = [Group(str(i), screen_affinity=0) for i in range(1, 7)] + [
 for g in groups:
     keys += [
         Key(
-            [mod],
-            g.name,
-            lazy.group[g.name].toscreen(),
-            desc=f"Go to group {g.label}",
+            [mod], g.name, lazy.group[g.name].toscreen(), desc=f"Go to group {g.label}"
         ),
         Key(
             [mod, "control"],
@@ -111,7 +88,8 @@ for g in groups:
     ]
 
 layouts = [
-    Columns(margin=3),
+    Columns(margin=2, border_focus="#ff8800"),
+    MonadTall(margin=2, ratio=0.6, border_focus="#ff8800"),
     Floating(),
 ]
 
@@ -121,3 +99,17 @@ float_rules = [
     Match(app="Calculator"),
     Match(app="Archive Utility"),
 ]
+
+# The groups and layout in the menu bar: `1 (2) 3 4 5 6  columns`.
+# None leaves it out of the menu bar.
+screen_indicator = ScreenIndicator(
+    current="({})",  # the group on the screen
+    other="{}",  # the other groups
+    separator=" ",  # between groups
+    hide_empty=False,  # leave out groups with no windows
+    show_layout=True,
+    layout_format="  {}",
+    active="#000000",  # groups with windows
+    inactive="#808080",  # empty groups
+    layout_color="#000000",  # the layout name
+)
