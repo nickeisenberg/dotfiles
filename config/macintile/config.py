@@ -73,6 +73,8 @@ groups = [Group(str(i), screen_affinity=0) for i in range(1, 7)] + [
     Group("9", screen_affinity=1),
     Group("0", label="10", screen_affinity=1),
 ]
+groups[0].matches = [Match(app="Microsoft Outlook")]
+groups[1].matches = [Match(app="Microsoft Teams")]
 
 for g in groups:
     keys += [
@@ -104,6 +106,7 @@ float_rules = [
 # None leaves it out of the menu bar.
 screen_indicator = ScreenIndicator(
     current="({})",  # the group on the screen
+    focused="[{}]",  # the group on the screen that has focus
     other="{}",  # the other groups
     separator=" ",  # between groups
     hide_empty=False,  # leave out groups with no windows
@@ -112,4 +115,5 @@ screen_indicator = ScreenIndicator(
     active="#000000",  # groups with windows
     inactive="#808080",  # empty groups
     layout_color="#000000",  # the layout name
+    focused_color="#ff3b30",  # the focused screen's group; None: as the others
 )
