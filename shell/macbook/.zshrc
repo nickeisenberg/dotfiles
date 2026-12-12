@@ -1,15 +1,3 @@
-#-------------------------------------------------- 
-# Some helpers
-#-------------------------------------------------- 
-source $HOME/dotfiles/scripts/helpers.sh
-source $HOME/dotfiles/scripts/dm.sh
-#-------------------------------------------------- 
-
-# from helpers.sh
-add_to_path /usr/local/bin 0
-add_to_path $HOME/.local/bin 0
-add_to_path $HOME/bin 0
-
 export ZSH="$HOME/.oh-my-zsh"
 if [[ ! -d $ZSH ]]; then
     echo "~/.oh-my-zsh is not found. Cloning now."
@@ -103,21 +91,5 @@ export SUDO_EDITOR="nvim"
 export PATH="$HOME/.local/bin:$PATH"
 #--------------------------------------------------
 
-# past=$(date +%s%5N)
-# From helpers.sh
-if [[ -d "$HOME/software" ]]; then
-    create_directory_and_add_to_path "$HOME/.local/nicholas/bin" 1
-    sym_link_file_as_bin "$HOME/software/timer/timer.py" "$HOME/.local/nicholas/bin"
-    
-    VENVMAN_ROOT_DIR=$HOME/.venvman
-    VENVMAN_ENVS_DIR=$HOME/.venvman/envs
-    source_file "$HOME/.venvman/venvman/src/completion/completion.sh"
-    venvman() {
-        unset -f venvman
-        source_file "$HOME/.venvman/venvman/src/main.sh"
-        venvman $@
-    }
-fi
-#--------------------------------------------------
-# present=$(date +%s%5N)
-# echo $(( present - past ))
+# venvman
+export VENVMAN_ROOT_DIR="/Users/nickeisenberg/.venvman" && . "${VENVMAN_ROOT_DIR}/venvman/src/main.sh"
