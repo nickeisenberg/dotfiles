@@ -5,10 +5,23 @@ It is plain Python, like a qtile config.
 """
 
 import os
+import subprocess
 
 from macintile.config import Group, Key, Match, ScreenIndicator
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
+
+
+def get_shell_output(cmd: str):
+    return (
+        subprocess.run(cmd, shell=True, check=False, stdout=subprocess.PIPE)
+        .stdout.decode()
+        .strip()
+    )
+
+
+HOSTNAME = get_shell_output("hostname")
+is_work_maching = HOSTNAME in ["B347767"]
 
 mod = "mod1"  # alt / option
 sup = "mod4"  # cmd
@@ -73,8 +86,10 @@ groups = [Group(str(i), screen_affinity=0) for i in range(1, 7)] + [
     Group("9", screen_affinity=1),
     Group("0", label="10", screen_affinity=1),
 ]
-groups[0].matches = [Match(app="Microsoft Outlook")]
-groups[1].matches = [Match(app="Microsoft Teams")]
+
+if is_work_maching:
+    groups[0].matches = [Match(app="Microsoft Outlook")]
+    groups[1].matches = [Match(app="Microsoft Teams")]
 
 for g in groups:
     keys += [
