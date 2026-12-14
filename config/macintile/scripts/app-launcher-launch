@@ -1,0 +1,11 @@
+#!/bin/zsh
+# Open the app launcher in a small Alacritty window (bind this to a hotkey).
+# Alacritty has no image protocol, so icons are drawn as half blocks; in a
+# terminal with kitty graphics or sixel (Ghostty, kitty, WezTerm) they are
+# real images.
+SHELL=/bin/zsh exec alacritty \
+  --title applauncher \
+  -o window.dimensions.columns=86 \
+  -o window.dimensions.lines=31 \
+  -o window.decorations=\"Buttonless\" \
+  -e ~/.venv/bin/python3 ~/.config/macintile/scripts/app_launcher.py

@@ -90,6 +90,14 @@ keys = [
         lazy.spawn(os.path.expanduser("~/.config/macintile/scripts/powermenu-launch")),
         desc="Power menu",
     ),
+    Key(
+        [mod, "control"],
+        "a",
+        lazy.spawn(
+            os.path.expanduser("~/.config/macintile/scripts/app-launcher-launch")
+        ),
+        desc="App launcher",
+    ),
 ]
 
 # Groups 1-6 live on the primary display, 7-0 on the second one.
@@ -132,7 +140,8 @@ layouts = [
         border_width=border_width,
         border_focus=border_focus,
     ),
-    Floating(),
+    # Also the border of floating windows (float_rules), e.g. the power menu.
+    Floating(border_width=border_width, border_focus=border_focus),
 ]
 
 # Windows matching any of these start floating.
@@ -141,6 +150,7 @@ float_rules = [
     Match(app="Calculator"),
     Match(app="Archive Utility"),
     Match(title="powermenu", center=True),
+    Match(title="applauncher", center=True),
 ]
 
 # The groups and layout in the menu bar: `1 (2) 3 4 5 6  columns`.

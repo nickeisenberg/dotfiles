@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import getpass
-import re
-import time
 import platform
+import re
 import subprocess
+import sys
+import time
 from dataclasses import dataclass
 
 from textual.app import App, ComposeResult
@@ -25,10 +26,19 @@ def _osa(script: str) -> tuple[str, ...]:
     return ("osascript", "-e", script)
 
 
+# Same private call macOS uses for Ctrl+Cmd+Q: locks the session
+# immediately, independent of the "require password after sleep" setting
+# (which is all `pmset displaysleepnow` relies on).
+_LOCK_SCRIPT = (
+    "import ctypes; ctypes.CDLL('/System/Library/PrivateFrameworks/"
+    "login.framework/Versions/Current/login').SACLockScreenImmediate()"
+)
+
+
 # The «event ...» forms skip macOS's own "Are you sure?" dialog;
 # this menu is the confirmation.
 MENU = (
-    MenuItem("Lock", ("pmset", "displaysleepnow")),
+    MenuItem("Lock", (sys.executable, "-c", _LOCK_SCRIPT)),
     MenuItem("Sleep", ("pmset", "sleepnow")),
     MenuItem("Logout", _osa('tell application "loginwindow" to «event aevtrlgo»')),
     MenuItem("Shutdown", _osa('tell application "loginwindow" to «event aevtrsdn»')),
@@ -76,7 +86,7 @@ class PowerMenu(App[tuple[str, ...] | None]):
         height: auto;
         padding: 1 2;
         background: ansi_black;
-        border: solid ansi_bright_black;
+        /* No border: the window's floating border (macintile) frames it. */
     }
 
     #header {

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Open the power menu in a small Alacritty window (bind this to a hotkey).
-SHELL=/bin/zsh exec ~/miniforge3/bin/alacritty \
+SHELL=/bin/zsh exec alacritty \
   --title powermenu \
   -o window.dimensions.columns=54 \
   -o window.dimensions.lines=23 \
