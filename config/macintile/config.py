@@ -7,9 +7,11 @@ It is plain Python, like a qtile config.
 import os
 import subprocess
 
-from macintile.config import Group, Key, Match, ScreenIndicator
+from macintile import bar, widget
+from macintile.config import Group, Key, Match, Screen, ScreenIndicator
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
+from macintile.widget import Text
 
 
 def get_shell_output(cmd: str):
@@ -73,6 +75,12 @@ keys = [
     # misc
     Key([mod], "Return", lazy.spawn(terminal), desc="Launch terminal"),
     Key([mod], "b", lazy.spawn(browser), desc="Launch browser"),
+    Key(
+        [mod, "control"],
+        "b",
+        lazy.toggle_menu_bar(),
+        desc="Hide the bar to reach the macOS menu bar, or show it",
+    ),
     Key([mod], "Tab", lazy.next_layout(), desc="Next layout"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload config"),
     Key([mod, "shift"], "q", lazy.shutdown(), desc="Quit macintile"),
@@ -150,3 +158,83 @@ screen_indicator = ScreenIndicator(
     layout_color="#5a6fbf",  # the layout name
     focused_color="#c25670",  # the focused screen's group; None: as the others
 )
+
+# A bar like qtile's on each display. With the menu bar set to hide
+# (System Settings > Control Center > "Automatically hide and show the
+# menu bar": Always) it takes the menu bar's place; on the laptop it
+# fills the strip beside the camera notch, the widgets after the Spacer
+# going right of the notch.
+bar_bg = "#1f1f28"
+green = "#7ec27e"
+red = "#c25670"
+
+
+def vpn():
+    """VPN in green when connected, red when not. Connected: a tunnel
+    interface (utunN) has an IPv4 address, which the VPN gives it; the
+    system's own tunnels have only IPv6. Runs in a thread every 5s."""
+    out = get_shell_output("ifconfig")
+    tunnel = False
+    for line in out.splitlines():
+        if not line.startswith(("\t", " ")):
+            tunnel = line.startswith("utun")
+        elif tunnel and line.strip().startswith("inet "):
+            return Text("VPN", color=green)
+    return Text("VPN", color=red)
+
+
+widget_defaults = dict(
+    fontsize=13,
+    foreground="#c8c8d0",
+    padding=6,
+)
+
+
+def make_bar():
+    widgets = [
+        widget.AppleLogo(fontsize=15),  # a click opens the Apple menu
+        widget.GroupBox(
+            active="#dcdce4",  # groups with windows
+            inactive="#6c6c7a",  # empty groups
+            highlight_method="block",
+            this_current_screen_border="#c25670",  # shown, screen focused
+            this_screen_border="#5a6fbf",  # shown, other screen focused
+            other_screen_border="#3a3a48",
+            block_highlight_text_color="#ffffff",
+            spacing=5,
+        ),
+        widget.CurrentLayout(foreground="#7e98e8"),
+        widget.WindowName(fmt="{app}: {name}"),
+        widget.Spacer(),
+    ]
+    right = []
+    if is_work_maching:
+        # menu-bar-only apps: a click opens their menu under the widget
+        right += [
+            widget.GenPollText(
+                vpn,
+                update_interval=5,
+                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+            ),
+            widget.TextBox(
+                "Cerberus",
+                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+            ),
+        ]
+    right += [
+        widget.Wlan(format="wifi {percent:2.0%}"),
+        widget.Volume(),
+        widget.Battery(format="bat {percent:2.0%}"),
+        widget.ControlCenter(),
+        widget.Clock(format="%a %d %b  %H:%M", foreground="#dcdce4"),
+    ]
+    # a white line between each of the right-side widgets
+    for i, w in enumerate(right):
+        if i:
+            widgets.append(widget.Sep(foreground="#ffffff", size_percent=60, padding=4))
+        widgets.append(w)
+    return bar.Bar(widgets, 26, background=bar_bg)
+
+
+# screens[0] is the main display, then the others left to right.
+screens = [Screen(top=make_bar()), Screen(top=make_bar())]
