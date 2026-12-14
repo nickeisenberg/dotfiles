@@ -76,6 +76,12 @@ keys = [
     Key([mod], "Tab", lazy.next_layout(), desc="Next layout"),
     Key([mod, "control"], "r", lazy.reload_config(), desc="Reload config"),
     Key([mod, "shift"], "q", lazy.shutdown(), desc="Quit macintile"),
+    Key(
+        [mod, "control"],
+        "q",
+        lazy.spawn(os.path.expanduser("~/.config/macintile/scripts/powermenu-launch")),
+        desc="Power menu",
+    ),
 ]
 
 # Groups 1-6 live on the primary display, 7-0 on the second one.
@@ -126,6 +132,7 @@ float_rules = [
     Match(app="System Settings"),
     Match(app="Calculator"),
     Match(app="Archive Utility"),
+    Match(title="powermenu", center=True),
 ]
 
 # The groups and layout in the menu bar: `1 (2) 3 4 5 6  columns`.
