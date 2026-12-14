@@ -104,9 +104,20 @@ for g in groups:
         ),
     ]
 
+# Focused-window border, vague blue like the tmux active pane. No
+# border_radius: each window's own corner radius is used.
+border_focus = "#7e98e8"
+border_width = 2
+margin = 2
+
 layouts = [
-    Columns(margin=2, border_focus="#ff8800"),
-    MonadTall(margin=2, ratio=0.6, border_focus="#ff8800"),
+    Columns(margin=margin, border_width=border_width, border_focus=border_focus),
+    MonadTall(
+        margin=margin,
+        ratio=0.6,
+        border_width=border_width,
+        border_focus=border_focus,
+    ),
     Floating(),
 ]
 
@@ -127,8 +138,8 @@ screen_indicator = ScreenIndicator(
     hide_empty=False,  # leave out groups with no windows
     show_layout=True,
     layout_format="  {}",
-    active="#000000",  # groups with windows
-    inactive="#808080",  # empty groups
-    layout_color="#000000",  # the layout name
-    focused_color="#ff3b30",  # the focused screen's group; None: as the others
+    active="#1f1f28",  # groups with windows
+    inactive="#9a9aa8",  # empty groups
+    layout_color="#5a6fbf",  # the layout name
+    focused_color="#c25670",  # the focused screen's group; None: as the others
 )
