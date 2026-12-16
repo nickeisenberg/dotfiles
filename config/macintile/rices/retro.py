@@ -7,7 +7,7 @@ from macintile.popupstyle import RetroStyle
 
 widget_defaults = dict(font="ChiKareGo2", fontsize=16, foreground="#000000", padding=7)
 
-popup = RetroStyle(theme="mac")
+popup = RetroStyle(theme="mac", font="ChiKareGo2", fontsize=16)
 box = Border(color="#000000", width=1, radius=0, margin_y=4)
 
 
