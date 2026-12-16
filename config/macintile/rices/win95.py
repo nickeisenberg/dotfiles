@@ -26,7 +26,9 @@ tray = Border(color="#808080", width=1, radius=0, margin_x=1, margin_y=3)
 
 def make_bar(work):
     widgets = [
-        widget.AppleLogo(fontsize=14, popup=popup, decorations=button),
+        widget.AppleLogo(
+            text="\u2630 Start", fontsize=14, popup=popup, decorations=button
+        ),
         widget.GroupBox(
             active="#000000",
             inactive="#808080",
