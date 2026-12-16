@@ -5,13 +5,12 @@ It is plain Python, like a qtile config.
 """
 
 import os
+import runpy
 import subprocess
 
-from macintile import bar, widget
 from macintile.config import Group, Key, Match, Screen, ScreenIndicator
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
-from macintile.popupstyle import FlatStyle, RetroStyle, TerminalStyle
 
 
 def get_shell_output(cmd: str):
@@ -169,68 +168,42 @@ screen_indicator = ScreenIndicator(
     focused_color="#c25670",  # the focused screen's group; None: as the others
 )
 
-# A bar like qtile's on each display. With the menu bar set to hide
-# (System Settings > Control Center > "Automatically hide and show the
-# menu bar": Always) it takes the menu bar's place; on the laptop it
-# fills the strip beside the camera notch, the widgets after the Spacer
-# going right of the notch.
-bar_bg = "#1f1f28"
+# The bar's look comes from a rice in rices/ (see rices/README.md): the one
+# named in ~/.local/state/macintile/rice, or $MACINTILE_RICE; mod+control+t
+# moves to the next one. On the laptop the bar fills the strip beside the
+# camera notch, the widgets after the Spacer going right of the notch.
+RICES = ["native", "pills", "powerline", "minimal", "retro", "win95"]
+RICE_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "rices")
+# the choice is state, not config: kept out of the dotfiles repo
+RICE_FILE = os.path.expanduser("~/.local/state/macintile/rice")
 
 
-widget_defaults = dict(
-    fontsize=13,
-    foreground="#c8c8d0",
-    padding=6,
-)
+def current_rice():
+    name = os.environ.get("MACINTILE_RICE")
+    if name is None and os.path.exists(RICE_FILE):
+        with open(RICE_FILE) as f:
+            name = f.read().strip()
+    return name if name in RICES else RICES[0]
+
+
+def next_rice(wm):
+    name = RICES[(RICES.index(current_rice()) + 1) % len(RICES)]
+    os.makedirs(os.path.dirname(RICE_FILE), exist_ok=True)
+    with open(RICE_FILE, "w") as f:
+        f.write(name + "\n")
+    lazy.reload_config()(wm)
+
+
+# run fresh on every reload (an import would be cached)
+rice = runpy.run_path(os.path.join(RICE_DIR, current_rice() + ".py"))
+widget_defaults = rice["widget_defaults"]
 
 
 def make_bar():
-    widgets = [
-        widget.AppleLogo(fontsize=15),  # a click opens the Apple menu
-        widget.GroupBox(
-            active="#dcdce4",  # groups with windows
-            inactive="#6c6c7a",  # empty groups
-            highlight_method="block",
-            this_current_screen_border="#c25670",  # shown, screen focused
-            this_screen_border="#5a6fbf",  # shown, other screen focused
-            other_screen_border="#3a3a48",
-            block_highlight_text_color="#ffffff",
-            spacing=5,
-        ),
-        widget.CurrentLayout(foreground="#7e98e8"),
-        widget.WindowName(fmt="{app}: {name}"),
-        widget.Spacer(),
-    ]
-    right = []
-    if is_work_maching:
-        # menu-bar-only apps: a click opens their menu under the widget
-        right += [
-            widget.VPN(
-                update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
-            ),
-            widget.TextBox(
-                "Cerberus",
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
-            ),
-        ]
-    right += [
-        # one popup style each, to compare them
-        widget.Wlan(format="wifi {percent:2.0%}", popup=TerminalStyle()),
-        widget.Volume(popup=FlatStyle()),
-        widget.Battery(
-            format="bat {percent:2.0%}", popup=RetroStyle(theme="mac")
-        ),
-        widget.ControlCenter(popup=RetroStyle(theme="win95")),
-        widget.Clock(format="%a %d %b  %H:%M", foreground="#dcdce4"),
-    ]
-    # a white line between each of the right-side widgets
-    for i, w in enumerate(right):
-        if i:
-            widgets.append(widget.Sep(foreground="#ffffff", size_percent=60, padding=4))
-        widgets.append(w)
-    return bar.Bar(widgets, 26, background=bar_bg)
+    return rice["make_bar"](is_work_maching)
 
+
+keys.append(Key([mod, "control"], "t", next_rice, desc="Next bar rice"))
 
 # screens[0] is the main display, then the others left to right.
 screens = [Screen(top=make_bar()), Screen(top=make_bar())]
