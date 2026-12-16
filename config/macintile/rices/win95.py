@@ -6,9 +6,16 @@ from macintile.lazy import lazy
 from macintile.popupstyle import RetroStyle
 
 grey, navy = "#c0c0c0", "#000080"
-widget_defaults = dict(font="Tahoma", fontsize=12, foreground="#000000", padding=7)
+# MS Sans Serif, Windows 95's own UI font (its TrueType version ships with
+# macOS; regular only, so bold text shows regular)
+FONT = "Microsoft Sans Serif"
+widget_defaults = dict(font=FONT, fontsize=12, foreground="#000000", padding=7)
 
-popup = RetroStyle(theme="win95")
+# a taskbar: along the bottom, its menus opening upward
+position = "bottom"
+wallpaper = "windows95.jpeg"  # in ../assets
+
+popup = RetroStyle(theme="win95", font=FONT, fontsize=12)
 # a raised button: a grey face with a dark outline
 button = [
     Pill(color=grey, radius=0, margin_y=3, border="#808080", border_width=1),

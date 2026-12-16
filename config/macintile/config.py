@@ -197,6 +197,10 @@ def next_rice(wm):
 # run fresh on every reload (an import would be cached)
 rice = runpy.run_path(os.path.join(RICE_DIR, current_rice() + ".py"))
 widget_defaults = rice["widget_defaults"]
+BAR_POSITION = rice.get("position", "top")  # "top" or "bottom"
+# the rice's wallpaper (a file in assets/), set with it
+ASSETS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "assets")
+WALLPAPER = os.path.join(ASSETS, rice.get("wallpaper", "house-on-river.jpg"))
 
 
 def make_bar():
@@ -206,4 +210,7 @@ def make_bar():
 keys.append(Key([mod, "control"], "t", next_rice, desc="Next bar rice"))
 
 # screens[0] is the main display, then the others left to right.
-screens = [Screen(top=make_bar()), Screen(top=make_bar())]
+screens = [
+    Screen(**{BAR_POSITION: make_bar()}, wallpaper=WALLPAPER),
+    Screen(**{BAR_POSITION: make_bar()}, wallpaper=WALLPAPER),
+]

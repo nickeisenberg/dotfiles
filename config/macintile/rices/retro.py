@@ -5,6 +5,7 @@ from macintile.decoration import Border
 from macintile.lazy import lazy
 from macintile.popupstyle import RetroStyle
 
+wallpaper = "oldscool-mac-wallpaper.png"  # in ../assets
 widget_defaults = dict(font="ChiKareGo2", fontsize=16, foreground="#000000", padding=7)
 
 popup = RetroStyle(theme="mac", font="ChiKareGo2", fontsize=16)
