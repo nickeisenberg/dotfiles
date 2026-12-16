@@ -14,6 +14,7 @@ box = Border(color="#000000", width=1, radius=0, margin_y=4)
 def make_bar(work):
     widgets = [
         widget.AppleLogo(fontsize=14, popup=popup),
+        widget.AppMenu(popup=popup),
         widget.GroupBox(
             active="#000000",
             inactive="#808080",
@@ -25,7 +26,6 @@ def make_bar(work):
             spacing=3,
         ),
         widget.CurrentLayout(decorations=[box]),
-        widget.WindowName(fmt="{app}"),
         widget.Spacer(),
     ]
     if work:
