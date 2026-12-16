@@ -172,7 +172,7 @@ screen_indicator = ScreenIndicator(
 # named in ~/.local/state/macintile/rice, or $MACINTILE_RICE; mod+control+t
 # moves to the next one. On the laptop the bar fills the strip beside the
 # camera notch, the widgets after the Spacer going right of the notch.
-RICES = ["native", "pills", "powerline", "minimal", "retro", "win95"]
+RICES = ["native", "floating", "pills", "powerline", "minimal", "retro", "win95"]
 RICE_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "rices")
 # the choice is state, not config: kept out of the dotfiles repo
 RICE_FILE = os.path.expanduser("~/.local/state/macintile/rice")
