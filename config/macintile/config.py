@@ -11,7 +11,6 @@ from macintile import bar, widget
 from macintile.config import Group, Key, Match, Screen, ScreenIndicator
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
-from macintile.widget import Text
 
 
 def get_shell_output(cmd: str):
@@ -175,22 +174,6 @@ screen_indicator = ScreenIndicator(
 # fills the strip beside the camera notch, the widgets after the Spacer
 # going right of the notch.
 bar_bg = "#1f1f28"
-green = "#7ec27e"
-red = "#c25670"
-
-
-def vpn():
-    """VPN in green when connected, red when not. Connected: a tunnel
-    interface (utunN) has an IPv4 address, which the VPN gives it; the
-    system's own tunnels have only IPv6. Runs in a thread every 5s."""
-    out = get_shell_output("ifconfig")
-    tunnel = False
-    for line in out.splitlines():
-        if not line.startswith(("\t", " ")):
-            tunnel = line.startswith("utun")
-        elif tunnel and line.strip().startswith("inet "):
-            return Text("VPN", color=green)
-    return Text("VPN", color=red)
 
 
 widget_defaults = dict(
@@ -221,8 +204,7 @@ def make_bar():
     if is_work_maching:
         # menu-bar-only apps: a click opens their menu under the widget
         right += [
-            widget.GenPollText(
-                vpn,
+            widget.VPN(
                 update_interval=5,
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
             ),
