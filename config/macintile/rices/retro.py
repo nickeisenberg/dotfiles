@@ -5,7 +5,7 @@ from macintile.decoration import Border
 from macintile.lazy import lazy
 from macintile.popupstyle import RetroStyle
 
-widget_defaults = dict(font="Geneva", fontsize=12, foreground="#000000", padding=7)
+widget_defaults = dict(font="ChiKareGo2", fontsize=16, foreground="#000000", padding=7)
 
 popup = RetroStyle(theme="mac")
 box = Border(color="#000000", width=1, radius=0, margin_y=4)
