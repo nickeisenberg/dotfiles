@@ -11,6 +11,7 @@ from macintile import bar, widget
 from macintile.config import Group, Key, Match, Screen, ScreenIndicator
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
+from macintile.popupstyle import FlatStyle, RetroStyle, TerminalStyle
 
 
 def get_shell_output(cmd: str):
@@ -214,10 +215,13 @@ def make_bar():
             ),
         ]
     right += [
-        widget.Wlan(format="wifi {percent:2.0%}"),
-        widget.Volume(),
-        widget.Battery(format="bat {percent:2.0%}"),
-        widget.ControlCenter(),
+        # one popup style each, to compare them
+        widget.Wlan(format="wifi {percent:2.0%}", popup=TerminalStyle()),
+        widget.Volume(popup=FlatStyle()),
+        widget.Battery(
+            format="bat {percent:2.0%}", popup=RetroStyle(theme="mac")
+        ),
+        widget.ControlCenter(popup=RetroStyle(theme="win95")),
         widget.Clock(format="%a %d %b  %H:%M", foreground="#dcdce4"),
     ]
     # a white line between each of the right-side widgets
