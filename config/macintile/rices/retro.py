@@ -46,7 +46,6 @@ def make_bar(work):
         widget.Wlan(format="AirPort {percent:2.0%}", popup=popup),
         widget.Volume(popup=popup),
         widget.Battery(format="{percent:2.0%}", popup=popup),
-        widget.ControlCenter(popup=popup),
         widget.Clock(format="%a %-I:%M %p", decorations=[box]),
     ]
     return bar.Bar(widgets, 24, background="#dddddd")
