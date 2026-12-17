@@ -66,4 +66,4 @@ def make_bar(work):
         widget.ControlCenter(popup=popup, decorations=[tray]),
         widget.Clock(format="%-I:%M %p", decorations=[tray]),
     ]
-    return bar.Bar(widgets, 26, background=grey)
+    return bar.Bar(widgets, 32, background=grey)

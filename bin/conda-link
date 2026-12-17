@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Link the commands of the conda packages you asked for into one folder.
+
+Only packages you installed yourself (conda's --from-history) are linked,
+not their dependencies (perl, openssl, xz, python, ...), so nothing in
+miniforge3/bin hides a macOS command unless you say so. Put the folder on
+PATH instead of miniforge3/bin, and rerun this after conda install/remove.
+
+    conda-link            rebuild the links
+    conda-link -n         show what it would do
+"""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+PREFIX = Path.home() / "miniforge3"
+DEST = Path.home() / ".local" / "conda-bin"
+
+# Packages whose commands are never linked.
+SKIP = {"python", "pip"}
+# Packages of which only these commands are linked (coreutils would
+# otherwise replace cp, ls, date, stat, ... with the GNU ones).
+ONLY = {"coreutils": {"timeout"}}
+# Commands never linked, whatever package they are from.
+NEVER = {"activate", "deactivate"}
+
+
+def requested() -> list[str]:
+    out = subprocess.run(
+        [str(PREFIX / "bin" / "conda"), "env", "export", "-p", str(PREFIX),
+         "--from-history", "--json"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    names = []
+    for spec in json.loads(out)["dependencies"]:
+        name = spec.split("[")[0].split("=")[0].split("<")[0].split(">")[0]
+        names.append(name.strip())
+    return names
+
+
+def commands(package: str) -> list[str]:
+    for meta in (PREFIX / "conda-meta").glob(f"{package}-*.json"):
+        record = json.loads(meta.read_text())
+        if record["name"] == package:
+            return sorted(
+                f[len("bin/"):] for f in record["files"]
+                if f.startswith("bin/") and "/" not in f[len("bin/"):]
+            )
+    return []
+
+
+def main() -> None:
+    dry = "-n" in sys.argv[1:]
+    wanted: dict[str, str] = {}
+    for package in requested():
+        if package in SKIP:
+            continue
+        for name in commands(package):
+            if name in NEVER:
+                continue
+            if package in ONLY and name not in ONLY[package]:
+                continue
+            wanted[name] = package
+
+    old = {p.name for p in DEST.iterdir()} if DEST.is_dir() else set()
+    for name in sorted(old - wanted.keys()):
+        print(f"- {name}")
+        if not dry:
+            (DEST / name).unlink()
+    if not dry:
+        DEST.mkdir(parents=True, exist_ok=True)
+    for name, package in sorted(wanted.items(), key=lambda kv: kv[1]):
+        target = PREFIX / "bin" / name
+        link = DEST / name
+        if name not in old:
+            print(f"+ {name}  ({package})")
+        if not dry:
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(target)
+    print(f"{len(wanted)} commands in {DEST}" + (" (dry run)" if dry else ""))
+
+
+if __name__ == "__main__":
+    main()
