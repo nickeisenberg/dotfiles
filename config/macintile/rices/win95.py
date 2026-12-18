@@ -23,6 +23,9 @@ popup = RetroStyle(theme="win95", font=FONT, fontsize=12)
 start_button = Pill(
     color=grey, radius=0, margin_y=3, border="#808080", border_width=1, group=True
 )
+group_box = Pill(
+    color=grey, radius=0, margin_y=3, border="#808080", border_width=1, group=True
+)
 # the sunken tray: one box around the volume and the clock
 tray = Border(color="#808080", width=1, radius=0, margin_x=1, margin_y=3, group=True)
 
@@ -55,6 +58,7 @@ def groove():
 
 
 def make_bar(work):
+    box = Border(color="#000000", width=1, radius=0, margin_y=4)
     widgets = [
         # Start: the flag and the label, one widget, so the Apple menu
         # opens under the whole button
@@ -89,7 +93,9 @@ def make_bar(work):
             other_screen_border="#b0b0b0",
             block_highlight_text_color="#000000",
             spacing=3,
+            decorations=[group_box],
         ),
+        widget.CurrentLayout(decorations=[group_box]),
         widget.Spacer(),
     ]
     # the tray: work's VPN and Cerberus (on the work machine), the volume
