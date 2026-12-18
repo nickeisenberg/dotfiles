@@ -51,8 +51,10 @@ def make_bar(work):
                 update_interval=5,
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
             ),
-            widget.TextBox(
-                "Cerberus",
+            widget.Image(
+                app="Cerberus",
+                size=20,
+                padding=5,
                 popup=popup,
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
             ),
