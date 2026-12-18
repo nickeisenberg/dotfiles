@@ -81,7 +81,7 @@ keys = [
         desc="Hide the bar to reach the macOS menu bar, or show it",
     ),
     Key([mod], "Tab", lazy.next_layout(), desc="Next layout"),
-    Key([mod, "control"], "r", lazy.reload_config(), desc="Reload config"),
+    Key([mod, "control"], "r", lazy.restart(), desc="Restart macintile"),
     Key([mod, "shift"], "q", lazy.shutdown(), desc="Quit macintile"),
     Key(
         [mod, "control"],
