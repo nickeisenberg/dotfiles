@@ -1,6 +1,8 @@
 """Windows 95: a grey taskbar, a flag Start button, quick-launch icons,
 the groups, and a sunken tray with the volume and the clock."""
 
+import os
+
 from macintile import bar, widget
 from macintile.decoration import Border, Pill
 from macintile.lazy import lazy
@@ -10,13 +12,11 @@ grey, navy = "#c0c0c0", "#000080"
 # MS Sans Serif, Windows 95's own UI font (its TrueType version ships with
 # macOS; regular only, so bold text shows regular)
 FONT = "Microsoft Sans Serif"
-# the icons: Symbols Nerd Font (glyphs only), in ~/Library/Fonts
-NF = "Symbols Nerd Font"
-widget_defaults = dict(font=FONT, fontsize=12, foreground="#000000", padding=7)
+widget_defaults = dict(font=FONT, fontsize=16, foreground="#000000", padding=7)
 
 # a taskbar: along the bottom, its menus opening upward
 position = "bottom"
-wallpaper = "windows95.jpeg"  # in ../assets
+wallpaper = "win95-teal.png"  # in ../assets: the plain #008080 desktop
 
 popup = RetroStyle(theme="win95", font=FONT, fontsize=12)
 # the Start button: the flag and "Start" share one raised grey button
@@ -26,22 +26,25 @@ start_button = Pill(
 # the sunken tray: one box around the volume and the clock
 tray = Border(color="#808080", width=1, radius=0, margin_x=1, margin_y=3, group=True)
 
-FLAG = "\U000f0a21"  # nf-md-microsoft_windows_classic
-CHROME = "\U000f02af"  # nf-md-google_chrome
-TERMINAL = ""  # nf-oct-terminal
-FOLDER = "\U000f024b"  # nf-md-folder
-OUTLOOK = "\U000f0d22"  # nf-md-microsoft_outlook
-TEAMS = "\U000f02bb"  # nf-md-microsoft_teams
-SPEAKER = "\U000f057e"  # nf-md-volume_high
+
+# the quick-launch pictures: the original Windows icons, kept out of the
+# repo (Microsoft's artwork) in ORIGINALS as <name>.png, or else our own
+# pixel art in ../assets/win95 (scripts/win95_icons.py draws it)
+ORIGINALS = os.path.expanduser("~/.local/share/macintile/win95-icons")
+OWN = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "assets", "win95")
 
 
-def launcher(glyph, cmd):
+def picture(original, own):
+    path = os.path.join(ORIGINALS, original + ".png")
+    return path if os.path.exists(path) else os.path.join(OWN, own + ".png")
+
+
+def launcher(original, own, cmd):
     """A quick-launch icon: click it to run ``cmd``."""
-    return widget.TextBox(
-        glyph,
-        font=NF,
-        fontsize=15,
-        padding=4,
+    return widget.Image(
+        picture(original, own),
+        size=24,
+        padding=3,
         mouse_callbacks={"Button1": lazy.spawn(cmd)},
     )
 
@@ -53,28 +56,30 @@ def groove():
 
 def make_bar(work):
     widgets = [
-        # Start: the flag (click it too) and the label, one button
-        widget.TextBox(
-            FLAG,
-            font=NF,
-            fontsize=15,
-            padding=4,
+        # Start: the flag and the label, one widget, so the Apple menu
+        # opens under the whole button
+        widget.AppleLogo(
+            text="{image} Start",
+            image=os.path.join(ORIGINALS, "start.png"),
+            image_size=20,
+            padding=5,
             popup=popup,
             decorations=[start_button],
-            mouse_callbacks={"Button1": lazy.open_apple_menu()},
-        ),
-        widget.AppleLogo(
-            text="Start", padding=5, popup=popup, decorations=[start_button]
         ),
         groove(),
         # quick launch
-        launcher(OUTLOOK, "open -a 'Microsoft Outlook'"),
-        launcher(TEAMS, "open -a 'Microsoft Teams'"),
-        launcher(CHROME, "open -na 'Google Chrome' --args --new-window"),
-        launcher(TERMINAL, "open -na Alacritty"),
-        launcher(FOLDER, "open ~"),
+        launcher("outlook_express", "mail", "open -a 'Microsoft Outlook'"),
+        launcher(
+            "internet_explorer",
+            "globe",
+            "open -na 'Google Chrome' --args --new-window",
+        ),
+        launcher("msdos", "terminal", "open -na Alacritty"),
+        launcher("folder", "folder", "open ~"),
         groove(),
-        # the groups, right of the icons; the shown one pressed in
+        # the groups, centred between the icons and the tray (a Spacer
+        # each side shares the free room equally); the shown one pressed in
+        widget.Spacer(),
         widget.GroupBox(
             active="#000000",
             inactive="#808080",
@@ -91,29 +96,37 @@ def make_bar(work):
     # and the clock, side by side in one sunken box
     if work:
         widgets += [
+            # Dial-Up Networking, as a 1997 VPN was: faded while off;
+            # click it to connect
             widget.VPN(
+                image=os.path.join(ORIGINALS, "vpn.png"),
+                image_size=20,
+                padding=5,
                 update_interval=5,
-                connected_foreground="#008000",
-                disconnected_foreground="#808080",
                 decorations=[tray],
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
             ),
-            widget.TextBox(
-                "Cerberus",
+            # Cerberus: the app's own icon; click it for its menu
+            widget.Image(
+                app="Cerberus",
+                size=20,
+                padding=5,
                 popup=popup,
                 decorations=[tray],
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
             ),
         ]
     widgets += [
+        # the speaker: a picture instead of text (muted: crossed out);
+        # a click opens the volume menu
         widget.Volume(
-            format=SPEAKER,
-            font=NF,
-            fontsize=14,
+            image=os.path.join(ORIGINALS, "volume.png"),
+            mute_image=os.path.join(ORIGINALS, "volume_muted.png"),
+            image_size=20,
             padding=5,
             popup=popup,
             decorations=[tray],
         ),
         widget.Clock(format="%-I:%M %p", padding=6, decorations=[tray]),
     ]
-    return bar.Bar(widgets, 30, background=grey)
+    return bar.Bar(widgets, 40, background=grey)
