@@ -125,6 +125,18 @@ def make_bar(work):
             ),
         ]
     widgets += [
+        # Wi-Fi: Windows 95 had none, so its modem: faded while not
+        # joined to a network, crossed out in red with Wi-Fi off. Click
+        # it for Wi-Fi on/off, the network and the Wi-Fi settings
+        widget.Wlan(
+            format="{icon}",
+            icons=[classic("modem")],
+            disconnected_message=classic("modem").faded(0.4),
+            off_message=classic("modem_off"),
+            padding=5,
+            popup=popup,
+            decorations=[tray],
+        ),
         # the battery: Windows 95's own tray icons by the charge (low,
         # with its red "!", below 10%; half below 50%; full); no
         # percentage. Click it for the charge, the power source and the
