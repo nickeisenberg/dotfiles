@@ -125,15 +125,18 @@ def make_bar(work):
             ),
         ]
     widgets += [
-        # the battery: the icon alone, whatever it is doing (no
-        # percentage); click it for the charge, the power source and the
+        # the battery: Windows 95's own tray icons by the charge (low,
+        # with its red "!", below 10%; half below 50%; full); no
+        # percentage. Click it for the charge, the power source and the
         # time left
         widget.Battery(
-            format="{char}",
-            charge_char=classic("battery"),
-            discharge_char=classic("battery"),
-            full_char=classic("battery"),
-            not_charging_char=classic("battery"),
+            format="{icon}",
+            icons=[
+                classic("battery_low"),
+                classic("battery_half"),
+                classic("battery_full"),
+            ],
+            thresholds=[0.1, 0.5],
             padding=5,
             popup=popup,
             decorations=[tray],
