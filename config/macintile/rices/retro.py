@@ -46,9 +46,9 @@ def make_bar(work):
     if work:
         widgets += [
             widget.VPN(
+                text=widget.Text("VPN", color="#006400"),
+                disconnected_text=widget.Text("VPN", color="#808080"),
                 update_interval=5,
-                connected_foreground="#006400",
-                disconnected_foreground="#808080",
                 mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
             ),
             widget.TextBox(

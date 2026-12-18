@@ -42,6 +42,11 @@ def picture(original, own):
     return path if os.path.exists(path) else os.path.join(OWN, own + ".png")
 
 
+def classic(name):
+    """One of the original Windows icons in ORIGINALS, 20pt."""
+    return widget.Picture(os.path.join(ORIGINALS, name + ".png"), size=20)
+
+
 def launcher(original, own, cmd):
     """A quick-launch icon: click it to run ``cmd``."""
     return widget.Image(
@@ -63,9 +68,7 @@ def make_bar(work):
         # Start: the flag and the label, one widget, so the Apple menu
         # opens under the whole button
         widget.AppleLogo(
-            text="{image} Start",
-            image=os.path.join(ORIGINALS, "start.png"),
-            image_size=20,
+            [classic("start"), " Start"],
             padding=5,
             popup=popup,
             decorations=[start_button],
@@ -105,8 +108,7 @@ def make_bar(work):
             # Dial-Up Networking, as a 1997 VPN was: faded while off;
             # click it to connect
             widget.VPN(
-                image=os.path.join(ORIGINALS, "vpn.png"),
-                image_size=20,
+                text=classic("vpn"),
                 padding=5,
                 update_interval=5,
                 decorations=[tray],
@@ -123,12 +125,25 @@ def make_bar(work):
             ),
         ]
     widgets += [
+        # the battery: the icon alone, whatever it is doing (no
+        # percentage); click it for the charge, the power source and the
+        # time left
+        widget.Battery(
+            format="{char}",
+            charge_char=classic("battery"),
+            discharge_char=classic("battery"),
+            full_char=classic("battery"),
+            not_charging_char=classic("battery"),
+            padding=5,
+            popup=popup,
+            decorations=[tray],
+        ),
         # the speaker: a picture instead of text (muted: crossed out);
         # a click opens the volume menu
         widget.Volume(
-            image=os.path.join(ORIGINALS, "volume.png"),
-            mute_image=os.path.join(ORIGINALS, "volume_muted.png"),
-            image_size=20,
+            format="{icon}",
+            icons=[classic("volume")],
+            mute_message=classic("volume_muted"),
             padding=5,
             popup=popup,
             decorations=[tray],
