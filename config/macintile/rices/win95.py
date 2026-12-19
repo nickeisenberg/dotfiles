@@ -33,7 +33,7 @@ tray = Border(color="#808080", width=1, radius=0, margin_x=1, margin_y=3, group=
 # the quick-launch pictures: the original Windows icons, kept out of the
 # repo (Microsoft's artwork) in ORIGINALS as <name>.png, or else our own
 # pixel art in ../assets/win95 (scripts/win95_icons.py draws it)
-ORIGINALS = os.path.expanduser("~/.local/share/macintile/win95-icons")
+ORIGINALS = os.path.expanduser("~/.config/macintile/assets/win95")
 OWN = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "assets", "win95")
 
 
