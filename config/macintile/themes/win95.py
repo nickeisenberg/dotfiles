@@ -8,7 +8,7 @@ from macintile.decoration import Border, Pill
 from macintile.lazy import lazy
 from macintile.popupstyle import RetroStyle
 
-# -- palette -----------------------------------------------------------------
+# -- palette ------------------------------------------------------------------
 GREY, SHADOW, FG = "#c0c0c0", "#808080", "#000000"
 # MS Sans Serif, Windows 95's own UI font (its TrueType version ships with
 # macOS; regular only, so bold text shows regular)
@@ -18,17 +18,19 @@ ICONS = os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "assets", "icons", "win95"
 )
 
-# -- styles ------------------------------------------------------------------
+# -- styles -------------------------------------------------------------------
 POPUP = RetroStyle(theme="win95", font=FONT, fontsize=12)
 # a raised grey button; group=True: consecutive widgets share one
 BUTTON = Pill(
     color=GREY, radius=0, margin_y=3, border=SHADOW, border_width=1, group=True
 )
 # the sunken tray: one box around the status icons and the clock
-TRAY = Border(color=SHADOW, width=1, radius=0, margin_x=1, margin_y=3, group=True)
+TRAY = Border(
+    color=SHADOW, width=1, radius=0, margin_x=1, margin_y=3, group=True
+)
 
 
-# -- helpers -----------------------------------------------------------------
+# -- helpers ------------------------------------------------------------------
 def icon(name, size=20):
     """One of the original Windows icons, as a picture inside a widget."""
     return widget.Picture(os.path.join(ICONS, name + ".png"), size=size)
@@ -49,13 +51,16 @@ def groove():
     return widget.Sep(foreground=SHADOW, size_percent=65, padding=4)
 
 
-# -- bar ---------------------------------------------------------------------
+# -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
         # Start: the flag and the label, one widget, so the Apple menu
         # opens under the whole button
         widget.AppleLogo(
-            [icon("start"), " Start"], padding=5, popup=POPUP, decorations=[BUTTON]
+            [icon("start"), " Start"],
+            padding=5,
+            popup=POPUP,
+            decorations=[BUTTON],
         ),
         groove(),
         # quick launch
@@ -89,7 +94,9 @@ def make_bar(host):
             # click it to connect
             widget.VPN(
                 update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("GlobalProtect")
+                },
                 text=icon("vpn"),
                 padding=5,
                 decorations=[TRAY],
@@ -101,7 +108,9 @@ def make_bar(host):
                 padding=5,
                 popup=POPUP,
                 decorations=[TRAY],
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("Cerberus")
+                },
             ),
         ]
     widgets += [
@@ -123,7 +132,11 @@ def make_bar(host):
         # time left
         widget.Battery(
             format="{icon}",
-            icons=[icon("battery_low"), icon("battery_half"), icon("battery_full")],
+            icons=[
+                icon("battery_low"),
+                icon("battery_half"),
+                icon("battery_full"),
+            ],
             thresholds=[0.1, 0.5],
             padding=5,
             popup=POPUP,
@@ -143,7 +156,7 @@ def make_bar(host):
     return bar.Bar(widgets, 40, background=GREY)
 
 
-# -- theme settings, read by config.py ---------------------------------------
+# -- theme settings, read by config.py ----------------------------------------
 widget_defaults = dict(font=FONT, fontsize=16, foreground=FG, padding=7)
 # a taskbar: along the bottom, its menus opening upward
 position = "bottom"

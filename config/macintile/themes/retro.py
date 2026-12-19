@@ -5,7 +5,7 @@ from macintile.decoration import Border
 from macintile.lazy import lazy
 from macintile.popupstyle import RetroStyle
 
-# -- palette -----------------------------------------------------------------
+# -- palette ------------------------------------------------------------------
 BG, FG, GREY = "#dddddd", "#000000", "#808080"
 FONT = "ChiKareGo2"
 
@@ -19,7 +19,7 @@ SPEAKER = "\U000f057e"  # nf-md-volume_high
 BATTERY = ""  # nf-fa-battery_full
 SPOTLIGHT = ""  # nf-fa-search
 
-# -- styles ------------------------------------------------------------------
+# -- styles -------------------------------------------------------------------
 POPUP = RetroStyle(theme="mac", font=FONT, fontsize=16)
 BOX = Border(color=FG, width=1, radius=0, margin_y=4)
 # a status icon: the glyph font, a little smaller than the text
@@ -32,7 +32,7 @@ SPOTLIGHT_CMD = (
 )
 
 
-# -- bar ---------------------------------------------------------------------
+# -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
         widget.AppleLogo(fontsize=14, popup=POPUP),
@@ -54,7 +54,9 @@ def make_bar(host):
         widgets += [
             widget.VPN(
                 update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("GlobalProtect")
+                },
                 text=widget.Text("VPN", color="#006400"),
                 disconnected_text=widget.Text("VPN", color=GREY),
             ),
@@ -63,7 +65,9 @@ def make_bar(host):
                 size=20,
                 padding=5,
                 popup=POPUP,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("Cerberus")
+                },
             ),
         ]
     widgets += [
@@ -82,12 +86,14 @@ def make_bar(host):
         widget.Battery(format=BATTERY, popup=POPUP, **ICON),
         widget.Clock(format="%a %-I:%M %p"),
         widget.TextBox(
-            SPOTLIGHT, **ICON, mouse_callbacks={"Button1": lazy.spawn(SPOTLIGHT_CMD)}
+            SPOTLIGHT,
+            **ICON,
+            mouse_callbacks={"Button1": lazy.spawn(SPOTLIGHT_CMD)},
         ),
     ]
     return bar.Bar(widgets, 24, background=BG)
 
 
-# -- theme settings, read by config.py ---------------------------------------
+# -- theme settings, read by config.py ----------------------------------------
 widget_defaults = dict(font=FONT, fontsize=16, foreground=FG, padding=7)
 wallpaper = "assets/wallpapers/retro-mac.png"

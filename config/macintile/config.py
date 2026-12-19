@@ -21,7 +21,7 @@ mod = "mod1"  # alt / option
 sup = "mod4"  # cmd
 
 
-# -- environment ----------------------------------------------------------------
+# -- environment --------------------------------------------------------------
 def first_app(*names):
     """The path of the first of ``names`` (.app) that is installed."""
     for name in names:
@@ -53,10 +53,18 @@ host = SimpleNamespace(
     browser=browser_cmd(),
 )
 
-# -- theme ----------------------------------------------------------------------
+# -- theme --------------------------------------------------------------------
 # A file in themes/ (see themes/README.md). The choice is state, not config:
 # $MACINTILE_THEME, else the name in THEME_FILE, else the first in THEMES.
-THEMES = ["native", "floating", "pills", "powerline", "minimal", "retro", "win95"]
+THEMES = [
+    "native",
+    "floating",
+    "pills",
+    "powerline",
+    "minimal",
+    "retro",
+    "win95",
+]
 THEME_FILE = os.path.expanduser("~/.local/state/macintile/theme")
 
 
@@ -77,10 +85,12 @@ def next_theme(wm):
 
 
 # run_path, not import: a fresh run on every reload
-theme = runpy.run_path(os.path.join(CONFIG_DIR, "themes", current_theme() + ".py"))
+theme = runpy.run_path(
+    os.path.join(CONFIG_DIR, "themes", current_theme() + ".py")
+)
 widget_defaults = theme["widget_defaults"]
 
-# -- keys -----------------------------------------------------------------------
+# -- keys ---------------------------------------------------------------------
 keys = [
     # focus
     Key(["control"], "h", lazy.layout.left(), desc="Focus left"),
@@ -88,17 +98,41 @@ keys = [
     Key(["control"], "j", lazy.layout.down(), desc="Focus down"),
     Key(["control"], "k", lazy.layout.up(), desc="Focus up"),
     # move
-    Key([mod, "control"], "h", lazy.layout.shuffle_left(), desc="Move window left"),
-    Key([mod, "control"], "l", lazy.layout.shuffle_right(), desc="Move window right"),
-    Key([mod, "control"], "j", lazy.layout.shuffle_down(), desc="Move window down"),
-    Key([mod, "control"], "k", lazy.layout.shuffle_up(), desc="Move window up"),
+    Key(
+        [mod, "control"],
+        "h",
+        lazy.layout.shuffle_left(),
+        desc="Move window left",
+    ),
+    Key(
+        [mod, "control"],
+        "l",
+        lazy.layout.shuffle_right(),
+        desc="Move window right",
+    ),
+    Key(
+        [mod, "control"],
+        "j",
+        lazy.layout.shuffle_down(),
+        desc="Move window down",
+    ),
+    Key(
+        [mod, "control"], "k", lazy.layout.shuffle_up(), desc="Move window up"
+    ),
     # resize
     Key([mod, "shift"], "h", lazy.layout.grow_left(), desc="Grow window left"),
-    Key([mod, "shift"], "l", lazy.layout.grow_right(), desc="Grow window right"),
+    Key(
+        [mod, "shift"], "l", lazy.layout.grow_right(), desc="Grow window right"
+    ),
     Key([mod, "shift"], "j", lazy.layout.grow_down(), desc="Grow window down"),
     Key([mod, "shift"], "k", lazy.layout.grow_up(), desc="Grow window up"),
     Key([mod], "n", lazy.layout.normalize(), desc="Reset all window sizes"),
-    Key([mod], "s", lazy.layout.toggle_split(), desc="Toggle column split/stack"),
+    Key(
+        [mod],
+        "s",
+        lazy.layout.toggle_split(),
+        desc="Toggle column split/stack",
+    ),
     # window
     Key([mod], "f", lazy.window.toggle_fullscreen(), desc="Toggle fullscreen"),
     Key([mod], "t", lazy.window.toggle_floating(), desc="Toggle floating"),
@@ -132,7 +166,7 @@ keys = [
     ),
 ]
 
-# -- groups ---------------------------------------------------------------------
+# -- groups -------------------------------------------------------------------
 # Groups 1-6 live on the primary display, 7-0 on the second one.
 # With a single display every group uses it.
 groups = [Group(str(i), screen_affinity=0) for i in range(1, 7)] + [
@@ -148,7 +182,12 @@ if host.is_work:
 
 for g in groups:
     keys += [
-        Key([mod], g.name, lazy.group[g.name].toscreen(), desc=f"Go to group {g.label}"),
+        Key(
+            [mod],
+            g.name,
+            lazy.group[g.name].toscreen(),
+            desc=f"Go to group {g.label}",
+        ),
         Key(
             [mod, "control"],
             g.name,
@@ -157,7 +196,7 @@ for g in groups:
         ),
     ]
 
-# -- layouts --------------------------------------------------------------------
+# -- layouts ------------------------------------------------------------------
 # No border_radius: each window's own corner radius is used.
 border = dict(border_width=2, border_focus="#7e98e8")
 margin = 2
@@ -169,7 +208,7 @@ layouts = [
     Floating(**border),
 ]
 
-# -- rules ----------------------------------------------------------------------
+# -- rules --------------------------------------------------------------------
 # Windows matching any of these start floating.
 float_rules = [
     Match(app="System Settings"),
@@ -179,7 +218,7 @@ float_rules = [
     Match(title="applauncher", center=True),
 ]
 
-# -- screen indicator -------------------------------------------------------------
+# -- screen indicator ---------------------------------------------------------
 # The groups and layout in the macOS menu bar: `1 (2) 3 4 5 6  columns`.
 # Its colours suit the menu bar, not the theme. None leaves it out.
 screen_indicator = ScreenIndicator(
@@ -196,7 +235,7 @@ screen_indicator = ScreenIndicator(
     focused_color="#c25670",  # the focused screen's group; None: as the others
 )
 
-# -- screens ----------------------------------------------------------------------
+# -- screens ------------------------------------------------------------------
 # screens[0] is the main display, then the others left to right. On the
 # laptop the bar fills the strip beside the camera notch, the widgets after
 # the Spacer going right of the notch.

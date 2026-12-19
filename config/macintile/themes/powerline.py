@@ -5,11 +5,23 @@ from macintile.decoration import Powerline
 from macintile.lazy import lazy
 from macintile.popupstyle import FlatStyle
 
-# -- palette -----------------------------------------------------------------
-BASE, FG, DARK, GUTTER, DIM = "#282c34", "#abb2bf", "#1e2127", "#3e4451", "#5c6370"
-BLUE, GREEN, PURPLE, RED, YELLOW = "#61afef", "#98c379", "#c678dd", "#e06c75", "#e5c07b"
+# -- palette ------------------------------------------------------------------
+BASE, FG, DARK, GUTTER, DIM = (
+    "#282c34",
+    "#abb2bf",
+    "#1e2127",
+    "#3e4451",
+    "#5c6370",
+)
+BLUE, GREEN, PURPLE, RED, YELLOW = (
+    "#61afef",
+    "#98c379",
+    "#c678dd",
+    "#e06c75",
+    "#e5c07b",
+)
 
-# -- styles ------------------------------------------------------------------
+# -- styles -------------------------------------------------------------------
 POPUP = FlatStyle(background=BASE, foreground=FG, highlight=BLUE)
 TO_RIGHT = Powerline(shape="arrow", side="right")
 TO_LEFT = Powerline(shape="arrow", side="left")
@@ -20,7 +32,7 @@ def segment(bg, fg=DARK):
     return dict(foreground=fg, background=bg, decorations=[TO_LEFT])
 
 
-# -- bar ---------------------------------------------------------------------
+# -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
         widget.AppleLogo(
@@ -52,26 +64,36 @@ def make_bar(host):
         widgets += [
             widget.VPN(
                 update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("GlobalProtect")
+                },
                 background=GUTTER,
                 decorations=[TO_LEFT],
             ),
             widget.TextBox(
                 "Cerberus",
                 popup=POPUP,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("Cerberus")
+                },
                 **segment(RED),
             ),
         ]
     widgets += [
-        widget.Wlan(format="wifi {percent:2.0%}", popup=POPUP, **segment(GREEN)),
+        widget.Wlan(
+            format="wifi {percent:2.0%}", popup=POPUP, **segment(GREEN)
+        ),
         widget.Volume(popup=POPUP, **segment(YELLOW)),
-        widget.Battery(format="bat {percent:2.0%}", popup=POPUP, **segment(PURPLE)),
-        widget.ControlCenter(background=GUTTER, popup=POPUP, decorations=[TO_LEFT]),
+        widget.Battery(
+            format="bat {percent:2.0%}", popup=POPUP, **segment(PURPLE)
+        ),
+        widget.ControlCenter(
+            background=GUTTER, popup=POPUP, decorations=[TO_LEFT]
+        ),
         widget.Clock(format="%a %d %b  %H:%M", **segment(BLUE)),
     ]
     return bar.Bar(widgets, 26, background=BASE)
 
 
-# -- theme settings, read by config.py ---------------------------------------
+# -- theme settings, read by config.py ----------------------------------------
 widget_defaults = dict(fontsize=13, foreground=FG, padding=7)

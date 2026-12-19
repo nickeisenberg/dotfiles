@@ -6,11 +6,17 @@ from macintile import bar, widget
 from macintile.lazy import lazy
 from macintile.popupstyle import TerminalStyle
 
-# -- palette -----------------------------------------------------------------
+# -- palette ------------------------------------------------------------------
 BASE, SURFACE, FG, DIM = "#1e1e2e", "#313244", "#cdd6f4", "#6c7086"
-BLUE, MAUVE, GREEN, PEACH, RED = "#89b4fa", "#cba6f7", "#a6e3a1", "#fab387", "#c25670"
+BLUE, MAUVE, GREEN, PEACH, RED = (
+    "#89b4fa",
+    "#cba6f7",
+    "#a6e3a1",
+    "#fab387",
+    "#c25670",
+)
 
-# -- styles ------------------------------------------------------------------
+# -- styles -------------------------------------------------------------------
 POPUP = TerminalStyle(
     background=BASE,
     foreground=FG,
@@ -21,7 +27,7 @@ POPUP = TerminalStyle(
 )
 
 
-# -- bar ---------------------------------------------------------------------
+# -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
         widget.AppleLogo(fontsize=15, foreground=BLUE, popup=POPUP),
@@ -43,27 +49,39 @@ def make_bar(host):
         widgets += [
             widget.VPN(
                 update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("GlobalProtect")
+                },
                 text=widget.Text("VPN", color=GREEN),
                 disconnected_text=widget.Text("VPN", color=RED),
             ),
             widget.TextBox(
                 "Cerberus",
                 popup=POPUP,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("Cerberus")
+                },
             ),
         ]
     widgets += [
         widget.Wlan(format="wifi {percent:2.0%}", popup=POPUP),
         widget.Volume(popup=POPUP),
-        widget.Battery(format="bat {percent:2.0%}", foreground=GREEN, popup=POPUP),
+        widget.Battery(
+            format="bat {percent:2.0%}", foreground=GREEN, popup=POPUP
+        ),
         widget.ControlCenter(popup=POPUP),
         widget.Clock(format="%a %d %b  %H:%M", foreground=PEACH),
     ]
     return bar.Bar(
-        widgets, 28, background=BASE, margin=6, radius=14, border=BLUE, border_width=1
+        widgets,
+        28,
+        background=BASE,
+        margin=6,
+        radius=14,
+        border=BLUE,
+        border_width=1,
     )
 
 
-# -- theme settings, read by config.py ---------------------------------------
+# -- theme settings, read by config.py ----------------------------------------
 widget_defaults = dict(fontsize=13, foreground=FG, padding=7)

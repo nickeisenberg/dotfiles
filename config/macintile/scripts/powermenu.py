@@ -40,9 +40,15 @@ _LOCK_SCRIPT = (
 MENU = (
     MenuItem("Lock", (sys.executable, "-c", _LOCK_SCRIPT)),
     MenuItem("Sleep", ("pmset", "sleepnow")),
-    MenuItem("Logout", _osa('tell application "loginwindow" to «event aevtrlgo»')),
-    MenuItem("Shutdown", _osa('tell application "loginwindow" to «event aevtrsdn»')),
-    MenuItem("Reboot", _osa('tell application "loginwindow" to «event aevtrrst»')),
+    MenuItem(
+        "Logout", _osa('tell application "loginwindow" to «event aevtrlgo»')
+    ),
+    MenuItem(
+        "Shutdown", _osa('tell application "loginwindow" to «event aevtrsdn»')
+    ),
+    MenuItem(
+        "Reboot", _osa('tell application "loginwindow" to «event aevtrrst»')
+    ),
 )
 
 

@@ -55,7 +55,10 @@ ICON_W, ICON_H = 10, 5  # icon size in cells (10x10 "pixels" as half blocks)
 
 def terminal_has_graphics() -> bool:
     renderer = _image_renderable.Image
-    if renderer in (_image_renderable.HalfcellImage, _image_renderable.UnicodeImage):
+    if renderer in (
+        _image_renderable.HalfcellImage,
+        _image_renderable.UnicodeImage,
+    ):
         return False
     if renderer is _image_renderable.SixelImage and os.environ.get("TMUX"):
         # tmux answers the sixel query itself, then shows "SIXEL IMAGE"
@@ -87,7 +90,11 @@ class AppEntry:
         # Keyed on Info.plist's mtime, so an app update refreshes its icon.
         plist = Path(self.path, "Contents", "Info.plist")
         try:
-            stamp = (plist if plist.exists() else Path(self.path)).stat().st_mtime_ns
+            stamp = (
+                (plist if plist.exists() else Path(self.path))
+                .stat()
+                .st_mtime_ns
+            )
         except OSError:
             stamp = 0
         key = hashlib.sha1(f"{self.path}:{stamp}".encode()).hexdigest()[:20]
@@ -157,7 +164,15 @@ def extract_icons(apps: list[AppEntry]) -> None:
     for app in apps:
         args += [app.path, str(app.icon_file)]
     subprocess.run(
-        ("osascript", "-l", "JavaScript", "-e", _ICON_JXA, str(ICON_PX), *args),
+        (
+            "osascript",
+            "-l",
+            "JavaScript",
+            "-e",
+            _ICON_JXA,
+            str(ICON_PX),
+            *args,
+        ),
         capture_output=True,
         timeout=60,
     )
@@ -165,7 +180,10 @@ def extract_icons(apps: list[AppEntry]) -> None:
 
 def load_history() -> dict[str, int]:
     try:
-        return {str(k): int(v) for k, v in json.loads(HISTORY_FILE.read_text()).items()}
+        return {
+            str(k): int(v)
+            for k, v in json.loads(HISTORY_FILE.read_text()).items()
+        }
     except (OSError, ValueError, AttributeError):
         return {}
 
@@ -214,7 +232,9 @@ class HalfBlocks:
         )
         self.width, self.height = width, height
 
-    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
+    def __rich_console__(
+        self, console: Console, options: ConsoleOptions
+    ) -> RenderResult:
         px = self.pixels
         styles: dict[tuple, Style] = {}
 
@@ -443,7 +463,9 @@ class AppLauncher(App[AppEntry | None]):
             have = icon_file.exists()
             if not have:
                 self.missing.append(app)
-            self.tiles[app.path] = Tile(app, icon_cls(app, icon_file if have else None))
+            self.tiles[app.path] = Tile(
+                app, icon_cls(app, icon_file if have else None)
+            )
         self.shown: list[Tile] = []
         self.cursor = 0
         self.grid_columns = 5
@@ -489,7 +511,9 @@ class AppLauncher(App[AppEntry | None]):
         for path, tile in self.tiles.items():
             tile.display = path in order
         grid = self.query_one("#grid")
-        grid.sort_children(key=lambda t: order.get(t.app_entry.path, len(order)))
+        grid.sort_children(
+            key=lambda t: order.get(t.app_entry.path, len(order))
+        )
         self.shown = [self.tiles[path] for _, path in ranked]
         self.query_one("#empty").display = not self.shown
         self.select(0)
@@ -534,8 +558,14 @@ class AppLauncher(App[AppEntry | None]):
     @work(thread=True, exclusive=True)
     def load_icons(self, apps: list[AppEntry]) -> None:
         # Visible-first order, in small batches so icons pop in as they come.
-        apps = sorted(apps, key=lambda a: self.shown.index(self.tiles[a.path])
-                      if self.tiles[a.path] in self.shown else len(self.shown))
+        apps = sorted(
+            apps,
+            key=lambda a: (
+                self.shown.index(self.tiles[a.path])
+                if self.tiles[a.path] in self.shown
+                else len(self.shown)
+            ),
+        )
         for start in range(0, len(apps), 12):
             batch = apps[start : start + 12]
             try:

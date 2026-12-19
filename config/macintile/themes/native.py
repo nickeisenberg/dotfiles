@@ -4,7 +4,7 @@ standard macOS popups."""
 from macintile import bar, widget
 from macintile.lazy import lazy
 
-# -- palette -----------------------------------------------------------------
+# -- palette ------------------------------------------------------------------
 BG = "#1f1f28"
 FG = "#c8c8d0"
 BRIGHT = "#dcdce4"
@@ -12,7 +12,7 @@ DIM = "#6c6c7a"
 BLUE = "#7e98e8"
 
 
-# -- bar ---------------------------------------------------------------------
+# -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
         widget.AppleLogo(fontsize=15),
@@ -35,11 +35,15 @@ def make_bar(host):
         right += [
             widget.VPN(
                 update_interval=5,
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("GlobalProtect")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("GlobalProtect")
+                },
             ),
             widget.TextBox(
                 "Cerberus",
-                mouse_callbacks={"Button1": lazy.open_menu_bar_item("Cerberus")},
+                mouse_callbacks={
+                    "Button1": lazy.open_menu_bar_item("Cerberus")
+                },
             ),
         ]
     right += [
@@ -52,10 +56,12 @@ def make_bar(host):
     # white separators between the right-hand widgets
     for i, w in enumerate(right):
         if i:
-            widgets.append(widget.Sep(foreground="#ffffff", size_percent=60, padding=4))
+            widgets.append(
+                widget.Sep(foreground="#ffffff", size_percent=60, padding=4)
+            )
         widgets.append(w)
     return bar.Bar(widgets, 26, background=BG)
 
 
-# -- theme settings, read by config.py ---------------------------------------
+# -- theme settings, read by config.py ----------------------------------------
 widget_defaults = dict(fontsize=13, foreground=FG, padding=6)
