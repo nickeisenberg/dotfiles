@@ -14,7 +14,9 @@ GREY, SHADOW, FG = "#c0c0c0", "#808080", "#000000"
 # macOS; regular only, so bold text shows regular)
 FONT = "Microsoft Sans Serif"
 # the original Windows icons, as <name>.png
-ICONS = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets", "win95")
+ICONS = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "assets", "icons", "win95"
+)
 
 # -- styles ------------------------------------------------------------------
 POPUP = RetroStyle(theme="win95", font=FONT, fontsize=12)
@@ -145,4 +147,4 @@ def make_bar(host):
 widget_defaults = dict(font=FONT, fontsize=16, foreground=FG, padding=7)
 # a taskbar: along the bottom, its menus opening upward
 position = "bottom"
-wallpaper = "assets/win95-teal.png"  # the plain #008080 desktop
+wallpaper = "assets/wallpapers/win95-teal.png"  # the plain #008080 desktop

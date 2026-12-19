@@ -90,4 +90,4 @@ def make_bar(host):
 
 # -- theme settings, read by config.py ---------------------------------------
 widget_defaults = dict(font=FONT, fontsize=16, foreground=FG, padding=7)
-wallpaper = "assets/oldscool-mac-wallpaper.png"
+wallpaper = "assets/wallpapers/retro-mac.png"

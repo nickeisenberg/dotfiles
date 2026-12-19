@@ -8,7 +8,7 @@ defines:
 - `widget_defaults`: default widget options.
 - `position` (optional): `"top"` (default) or `"bottom"`.
 - `wallpaper` (optional): relative to the config folder (default:
-  `assets/house-on-river.jpg`).
+  `assets/wallpapers/house-on-river.jpg`).
 
 Each file is laid out the same way: palette, styles, helpers, `make_bar`,
 then the settings above.

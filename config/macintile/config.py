@@ -201,7 +201,7 @@ screen_indicator = ScreenIndicator(
 # laptop the bar fills the strip beside the camera notch, the widgets after
 # the Spacer going right of the notch.
 position = theme.get("position", "top")  # or "bottom"
-wallpaper = theme.get("wallpaper", "assets/house-on-river.jpg")
+wallpaper = theme.get("wallpaper", "assets/wallpapers/house-on-river.jpg")
 screens = [
     Screen(**{position: theme["make_bar"](host)}, wallpaper=wallpaper)
     for _ in range(2)
