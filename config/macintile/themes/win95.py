@@ -6,6 +6,15 @@ import os
 from macintile import bar, widget
 from macintile.decoration import Border, Pill
 from macintile.lazy import lazy
+from macintile.popup import (
+    AppleMenu,
+    Applications,
+    Folder,
+    Item,
+    RecentFiles,
+    Separator,
+    Submenu,
+)
 from macintile.popupstyle import RetroStyle
 
 # -- palette ------------------------------------------------------------------
@@ -13,13 +22,17 @@ GREY, SHADOW, FG = "#c0c0c0", "#808080", "#000000"
 # MS Sans Serif, Windows 95's own UI font (its TrueType version ships with
 # macOS; regular only, so bold text shows regular)
 FONT = "Microsoft Sans Serif"
-# the original Windows icons, as <name>.png
-ICONS = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), "assets", "icons", "win95"
-)
+CONFIG = os.path.dirname(os.path.dirname(__file__))
+# the original Windows icons, as <name>.png; the Start menu's in menu/
+# (fetched by scripts/fetch-win95-icons)
+ICONS = os.path.join(CONFIG, "assets", "icons", "win95")
+MENU_ICONS = os.path.join(ICONS, "menu")
+SCRIPTS = os.path.join(CONFIG, "scripts")
 
 # -- styles -------------------------------------------------------------------
 POPUP = RetroStyle(theme="win95", font=FONT, fontsize=12)
+# the Start menu: large icons, small ones in its submenus
+START = POPUP.replace(icon_size=(32, 16))
 # a raised grey button; group=True: consecutive widgets share one
 BUTTON = Pill(
     color=GREY, radius=0, margin_y=3, border=SHADOW, border_width=1, group=True
@@ -51,15 +64,125 @@ def groove():
     return widget.Sep(foreground=SHADOW, size_percent=65, padding=4)
 
 
+def pic(name):
+    """A Start menu icon, kept sharp (pixel art) at any size."""
+    return widget.Picture(
+        os.path.join(MENU_ICONS, name + ".png"), pixelated=True
+    )
+
+
+# Windows icons for the apps and files the Start menu lists; the rest
+# keep their own
+APP_ICONS = {
+    "folder": pic("folder"),
+    "Terminal": pic("msdos"),
+    "Alacritty": pic("msdos"),
+    "Ghostty": pic("msdos"),
+    "Finder": pic("explorer"),
+    "Calculator": pic("calculator"),
+    "TextEdit": pic("notepad"),
+    "Notes": pic("notepad"),
+    "Preview": pic("paint"),
+    "Music": pic("cdplayer"),
+    "Spotify": pic("cdplayer"),
+    "Safari": pic("internet"),
+    "Firefox": pic("internet"),
+    "Google Chrome": pic("internet"),
+    "System Settings": pic("controlpanel"),
+    "App Store": pic("appwiz"),
+}
+FILE_ICONS = {
+    "folder": pic("folder"),
+    ".txt": pic("textfile"),
+    ".md": pic("textfile"),
+    ".log": pic("textfile"),
+    "*": pic("file"),
+}
+
+
+def start_menu(host):
+    """The Start menu: Programs, Documents, Settings, Find, Help, Run...,
+    Shut Down..."""
+    return [
+        Submenu(
+            "Programs", Applications(icon=APP_ICONS), icon=pic("programs")
+        ),
+        Submenu(
+            "Documents", RecentFiles(icon=FILE_ICONS), icon=pic("documents")
+        ),
+        Submenu(
+            "Settings",
+            [
+                Item(
+                    "Control Panel",
+                    lazy.open_settings(),
+                    icon=pic("controlpanel"),
+                ),
+                Item(
+                    "Network", lazy.open_settings("wifi"), icon=pic("network")
+                ),
+                Item("Sound", lazy.open_settings("sound"), icon=pic("sound")),
+                Item(
+                    "Display",
+                    lazy.open_settings("displays"),
+                    icon=pic("display"),
+                ),
+                Item(
+                    "Power", lazy.open_settings("battery"), icon=pic("battery")
+                ),
+                Separator(),
+                # the Mac's own: About This Mac, Sleep, Restart, ...
+                Submenu("Apple Menu", AppleMenu(), icon=pic("computer")),
+            ],
+            icon=pic("settings"),
+        ),
+        Submenu(
+            "Find",
+            [
+                Submenu(
+                    "Files or Folders",
+                    Folder("~", icon=FILE_ICONS),
+                    icon=pic("folder"),
+                ),
+                Item(
+                    "On the Internet...",
+                    lazy.spawn(host.browser),
+                    icon=pic("internet"),
+                ),
+            ],
+            icon=pic("find"),
+        ),
+        Item(
+            "Help",
+            lazy.spawn(
+                "open https://github.com/nickeisenberg/macintile#readme"
+            ),
+            icon=pic("help"),
+        ),
+        Item(
+            "Run...",
+            lazy.spawn(os.path.join(SCRIPTS, "app-launcher-launch")),
+            icon=pic("run"),
+        ),
+        Separator(),
+        Item(
+            "Shut Down...",
+            lazy.spawn(os.path.join(SCRIPTS, "powermenu-launch")),
+            icon=pic("shutdown"),
+        ),
+    ]
+
+
 # -- bar ----------------------------------------------------------------------
 def make_bar(host):
     widgets = [
-        # Start: the flag and the label, one widget, so the Apple menu
-        # opens under the whole button
-        widget.AppleLogo(
+        # Start: the flag and the label, one widget, so the Start menu
+        # opens over the whole button
+        widget.Menu(
             [icon("start"), " Start"],
+            entries=start_menu(host),
             padding=5,
-            popup=POPUP,
+            popup=START,
             decorations=[BUTTON],
         ),
         groove(),
