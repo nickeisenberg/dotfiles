@@ -11,6 +11,7 @@ import socket
 from types import SimpleNamespace
 
 from macintile.config import Group, Key, Match, Screen, ScreenIndicator
+from macintile.core.manager import WindowManager
 from macintile.layout import Columns, Floating, MonadTall
 from macintile.lazy import lazy
 
@@ -76,12 +77,12 @@ def current_theme():
     return name if name in THEMES else THEMES[0]
 
 
-def next_theme(wm):
+def next_theme(wm: WindowManager):
     name = THEMES[(THEMES.index(current_theme()) + 1) % len(THEMES)]
     os.makedirs(os.path.dirname(THEME_FILE), exist_ok=True)
     with open(THEME_FILE, "w") as f:
         f.write(name + "\n")
-    lazy.reload_config()(wm)
+    wm.reload_config()
 
 
 # run_path, not import: a fresh run on every reload
