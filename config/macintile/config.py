@@ -21,6 +21,8 @@ SCRIPTS = os.path.join(CONFIG_DIR, "scripts")
 mod = "mod1"  # alt / option
 sup = "mod4"  # cmd
 
+click_desktop_on_empty_group = True
+
 
 # -- environment --------------------------------------------------------------
 def first_app(*names):
@@ -58,7 +60,7 @@ host = SimpleNamespace(
 # A file in themes/ (see themes/README.md). The choice is state, not config:
 # $MACINTILE_THEME, else the name in THEME_FILE, else the first in THEMES.
 THEMES = [
-    "native",
+    "simple",
     "floating",
     "pills",
     "powerline",

@@ -1,5 +1,4 @@
-"""The bar as it was before popup styles: solid, white separators, the
-standard macOS popups."""
+"""Simple: a solid dark bar, white separators, the standard macOS popups."""
 
 from macintile import bar, widget
 from macintile.lazy import lazy
