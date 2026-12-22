@@ -6,7 +6,7 @@
 // SIZExSIZE PNG, grown a whole number of times if it was smaller (a
 // 16px icon: twice). An icon blown up by a fraction is resampled to fit.
 //
-// swift win95_icons.swift SIZE OUT_DIR IN.png...
+// swift icons.swift SIZE OUT_DIR IN.png...
 
 import AppKit
 

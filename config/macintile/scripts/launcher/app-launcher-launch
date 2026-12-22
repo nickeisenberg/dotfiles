@@ -8,4 +8,4 @@ SHELL=/bin/zsh exec alacritty \
   -o window.dimensions.columns=86 \
   -o window.dimensions.lines=31 \
   -o window.decorations=\"Buttonless\" \
-  -e ~/.venv/bin/python3 ~/.config/macintile/scripts/app_launcher.py
+  -e ~/.venv/bin/python3 ${0:A:h}/app_launcher.py

@@ -1,12 +1,12 @@
 #!/bin/zsh
 # Fetch the Windows 95 Start menu's icons from gsnoopy/react-old-icons
 # (Microsoft's art, for this config only) into assets/icons/win95/menu/,
-# each shrunk back to its original 32x32 pixels (win95_icons.swift).
+# each shrunk back to its original 32x32 pixels (icons.swift).
 # Run it again to fetch them afresh.
 set -euo pipefail
 
 here=${0:A:h}
-out=$here/../assets/icons/win95/menu
+out=$here/../../assets/icons/win95/menu
 base=https://raw.githubusercontent.com/gsnoopy/react-old-icons/main/PNG
 tmp=$(mktemp -d)
 trap 'rm -rf $tmp' EXIT
@@ -52,4 +52,4 @@ mkdir -p $tmp/in $out
 for name repo in ${(kv)icons}; do
   curl -sfL -o $tmp/in/$name.png "$base/$repo.png" || echo "missing $repo"
 done
-swift $here/win95_icons.swift 32 $out $tmp/in/*.png
+swift $here/icons.swift 32 $out $tmp/in/*.png

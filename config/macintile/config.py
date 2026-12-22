@@ -67,6 +67,7 @@ THEMES = [
     "minimal",
     "retro",
     "win95",
+    "os9",
 ]
 THEME_FILE = os.path.expanduser("~/.local/state/macintile/theme")
 
@@ -146,7 +147,7 @@ keys = [
     Key(
         [mod, "control"],
         "a",
-        lazy.spawn(os.path.join(SCRIPTS, "app-launcher-launch")),
+        lazy.spawn(os.path.join(SCRIPTS, "launcher", "app-launcher-launch")),
         desc="App launcher",
     ),
     # bar and layouts
@@ -164,7 +165,7 @@ keys = [
     Key(
         [mod, "control"],
         "q",
-        lazy.spawn(os.path.join(SCRIPTS, "powermenu-launch")),
+        lazy.spawn(os.path.join(SCRIPTS, "powermenu", "powermenu-launch")),
         desc="Power menu",
     ),
 ]

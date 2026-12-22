@@ -24,7 +24,7 @@ GREY, SHADOW, FG = "#c0c0c0", "#808080", "#000000"
 FONT = "Microsoft Sans Serif"
 CONFIG = os.path.dirname(os.path.dirname(__file__))
 # the original Windows icons, as <name>.png; the Start menu's in menu/
-# (fetched by scripts/fetch-win95-icons)
+# (fetched by scripts/win95/fetch-icons)
 ICONS = os.path.join(CONFIG, "assets", "icons", "win95")
 MENU_ICONS = os.path.join(ICONS, "menu")
 SCRIPTS = os.path.join(CONFIG, "scripts")
@@ -161,13 +161,15 @@ def start_menu(host):
         ),
         Item(
             "Run...",
-            lazy.spawn(os.path.join(SCRIPTS, "app-launcher-launch")),
+            lazy.spawn(
+                os.path.join(SCRIPTS, "launcher", "app-launcher-launch")
+            ),
             icon=pic("run"),
         ),
         Separator(),
         Item(
             "Shut Down...",
-            lazy.spawn(os.path.join(SCRIPTS, "powermenu-launch")),
+            lazy.spawn(os.path.join(SCRIPTS, "powermenu", "powermenu-launch")),
             icon=pic("shutdown"),
         ),
     ]

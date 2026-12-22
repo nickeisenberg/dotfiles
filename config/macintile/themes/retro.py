@@ -36,6 +36,7 @@ SPOTLIGHT_CMD = (
 def make_bar(host):
     widgets = [
         widget.AppleLogo(fontsize=14, popup=POPUP),
+        widget.AppName(popup=POPUP),
         widget.AppMenu(popup=POPUP),
         widget.GroupBox(
             active=FG,
