@@ -61,13 +61,12 @@ host = SimpleNamespace(
 # $MACINTILE_THEME, else the name in THEME_FILE, else the first in THEMES.
 THEMES = [
     "simple",
+    "win95",
+    "os9",
     "floating",
     "pills",
     "powerline",
     "minimal",
-    "retro",
-    "win95",
-    "os9",
 ]
 THEME_FILE = os.path.expanduser("~/.local/state/macintile/theme")
 
