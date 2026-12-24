@@ -1,0 +1,97 @@
+#!/bin/zsh
+# Fetch the OS 9 theme's art from robbiebyrd/classicy (Mac OS 8/9's own
+# pixel art: Apple's, for this config only):
+#  - the menus' icons, 32x32, as they are, into assets/icons/os9/menu/
+#  - the bar's, 16x16 (the Apple, the speaker, the battery, Wi-Fi, VPN), by
+#    icons.swift, into assets/icons/os9/
+#  - Mac OS 8.5's Charcoal at 12 pixels, plain and bold, into
+#    ~/Library/Fonts as TrueType (woff2_to_ttf.swift): the theme's font,
+#    "Charcoal 12"
+# Run it again to fetch them afresh.
+set -euo pipefail
+
+here=${0:A:h}
+out=$here/../../assets/icons/os9
+# pinned, so a run gets the same pictures
+commit=a8d0744d3d070c8b4a89fa8c5f86c8542e593c0e
+base=https://raw.githubusercontent.com/robbiebyrd/classicy/$commit
+icons=assets/img/icons
+more=packages/appearance/platinum/resources/app-icons
+platinum=packages/appearance/platinum/src/assets
+tmp=$(mktemp -d)
+trap 'rm -rf $tmp' EXIT
+
+fetch() {  # fetch PATH-IN-REPO FILE
+  curl -sfL -o $2 "$base/${1// /%20}" || { echo "missing $1"; return 1 }
+}
+
+# our name = the repo's file
+typeset -A menu=(
+  # the Apple menu
+  finder        $icons/system/macos.png
+  profiler      $icons/applications/system-profiler/app.png
+  calculator    $icons/applications/calculator/app.png
+  chooser       $icons/system/network/chooser.png
+  controlpanels $icons/system/folders/control_panels.png
+  favorites     $icons/system/folders/favorites.png
+  keycaps       "$more/desk-accessories/Key Caps.png"
+  network       $icons/system/network/network-local.png
+  recentapps    $icons/system/folders/recent_applications.png
+  recentdocs    $icons/system/folders/recent_documents.png
+  remoteaccess  $icons/system/network/modem.png
+  scrapbook     $more/applications/Scrapbook.png
+  sherlock      $icons/system/sherlock/sherlock.png
+  stickies      $icons/applications/stickies/app.png
+  shutdown      $icons/system/shut-down.png
+  help          $icons/system/help.png
+  # Control Panels
+  appearance    $more/applications/Appearance.png
+  monitors      $more/control-panels/Monitors-2.png
+  sound         $more/control-panels/Sound-3.png
+  energysaver   "$more/applications/Energy Saver-3.png"
+  appletalk     $more/control-panels/AppleTalk.png
+  internet      $icons/system/network/controlpanel-internet.png
+  keyboard      $icons/control-panels/keyboard/app.png
+  mouse         $more/control-panels/Mouse.png
+  datetime      "$more/control-panels/Date & Time-2.png"
+  general       "$more/control-panels/General Controls.png"
+  filesharing   "$more/control-panels/File Sharing-2.png"
+  # apps and files
+  terminal      $icons/system/network/terminal.png
+  browser       $icons/system/internet.png
+  simpletext    $icons/applications/simpletext/app.png
+  notepad       "$more/applications/Note Pad.png"
+  pictureviewer $icons/applications/picture-viewer/app.png
+  cdplayer      "$more/applications/AppleCD Audio Player-2.png"
+  applications  $icons/system/folders/applications.png
+  utilities     $icons/system/folders/utilities.png
+  system        $icons/system/folders/system.png
+  folder        $icons/system/folders/directory.png
+  application   $icons/system/files/application.png
+  textfile      $icons/system/files/file-text.png
+  file          $icons/system/files/file.png
+)
+
+# what icons.swift makes the bar's icons from (it draws the battery
+# and Wi-Fi itself)
+typeset -A bar=(
+  apple.webp  $platinum/art/apple.webp
+  sound.png   $icons/system/control-strip/sound.png
+)
+
+mkdir -p $out/menu $tmp/bar
+for name src in ${(kv)menu}; do
+  fetch $src $out/menu/$name.png
+done
+for name src in ${(kv)bar}; do
+  fetch $src $tmp/bar/$name
+done
+swift $here/icons.swift $tmp/bar $out
+
+# WOFF2, which macOS won't install: as TrueType
+fonts=~/Library/Fonts
+for weight in normal bold; do
+  fetch $platinum/fonts/Charcoal12-$weight-normal.woff2 $tmp/$weight.woff2
+  swift $here/woff2_to_ttf.swift $tmp/$weight.woff2 $fonts/Charcoal12-$weight.ttf
+done
+echo "fonts in $fonts"

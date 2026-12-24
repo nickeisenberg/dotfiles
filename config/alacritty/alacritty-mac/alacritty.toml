@@ -6,7 +6,7 @@ size = 16
 
 [window]
 opacity = 1
-dimensions = { columns = 100, lines = 50 }
+dimensions = { columns = 100, lines = 40 }
 decorations = "Buttonless"
 padding = { x = 1, y = 1 }
 dynamic_padding = true

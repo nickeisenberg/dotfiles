@@ -89,6 +89,8 @@ fi
 export EDITOR='nvim'
 export SUDO_EDITOR="nvim"
 export PATH="$HOME/.local/bin:$PATH"
+# MacPorts (appended so Homebrew's /usr/local/bin still wins on name clashes)
+export PATH="$PATH:/opt/local/bin:/opt/local/sbin"
 #--------------------------------------------------
 
 # venvman

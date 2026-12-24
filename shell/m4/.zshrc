@@ -80,7 +80,7 @@ fi
 # PATH
 # --------------------------------------------------
 
-PATH="${HOME}/miniforge3/bin:${PATH}"
+PATH="${HOME}/.local/conda-bin:${PATH}"
 PATH="${HOME}/.local/src/nvm/versions/node/v22.14.0/bin:${PATH}"
 PATH="${HOME}/.local/bin:${PATH}"
 
